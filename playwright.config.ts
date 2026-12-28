@@ -1,8 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
+import { resolveSiteOrigin } from "./scripts/siteOrigin";
 
 // E2E suite for spec section 8.3 (tests/e2e). Runs against `vite preview` of
 // a production build, so the bundled MapLibre worker path is exercised. All
 // background-map traffic is stubbed in tests/e2e/fixtures.ts (no internet).
+
+// Specs import app modules outside Vite, which would otherwise fill in this constant (vite.config.ts).
+Object.assign(globalThis, { __SITE_ORIGIN__: resolveSiteOrigin(process.env) });
 
 const PORT = 4319;
 /**
@@ -119,7 +123,8 @@ export default defineConfig({
     // Always build fresh: a reused server could be serving a stale bundle.
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { VITE_GA_MEASUREMENT_ID: "" },
+    // The first player covers all 30 segments in eight turns; the second gets adjustment tickets and full pockets.
+    env: { VITE_GA_MEASUREMENT_ID: "", ROOM_TEST_SEED: "e2e-4023" },
     stdout: "ignore",
     stderr: "pipe",
   },

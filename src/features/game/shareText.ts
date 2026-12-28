@@ -2,7 +2,7 @@ import type { EditionDisplay } from "../editions/types";
 import type { GameSummary } from "./gameSummary";
 
 export const RESULT_SHARE_HASHTAG = "#山手線すごろく";
-export const RESULT_SHARE_SITE_URL = "https://yamanote-line-sugoroku.vercel.app";
+export const RESULT_SHARE_SITE_URL = __SITE_ORIGIN__;
 
 export function buildShareText(display: EditionDisplay, summary: GameSummary): string {
   return [

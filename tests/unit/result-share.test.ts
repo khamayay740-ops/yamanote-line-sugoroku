@@ -12,7 +12,7 @@ import { ClearScreen } from "../../src/features/game/components/ClearScreen";
 import type { GameState } from "../../src/types/network";
 import { EDITIONS } from "../../src/features/editions/registry";
 import { FIXTURE_EDITION_A } from "./fixtures/editions";
-import { buildShareText } from "../../src/features/game/shareText";
+import { buildShareText, RESULT_SHARE_SITE_URL } from "../../src/features/game/shareText";
 import { createResultShareActions } from "../../src/features/game/resultShareActions";
 import { createResultImageShareActions, type ResultImageShareActions } from "../../src/features/game/resultImageShareActions";
 import type { ClearReplayStore, ClearReplayUiSnapshot } from "../../src/features/game/clearReplayStore";
@@ -69,18 +69,18 @@ function liveRegions(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>('[role="status"], [aria-live]')];
 }
 
-const expectedText = "山手線すごろく 東京近郊版をクリア！\n所要ターン数 61・移動回数 0・乗換回数 0\n#山手線すごろく\nhttps://yamanote-line-sugoroku.vercel.app";
+const expectedText = "山手線すごろく 東京近郊版をクリア！\n所要ターン数 61・移動回数 0・乗換回数 0\n#山手線すごろく\n" + RESULT_SHARE_SITE_URL;
 
 describe("result share text", () => {
   it("builds the exact current edition text", () => {
     expect(buildShareText(display, { turns: 61, moves: 240, transfers: 35 })).toBe(
-      "山手線すごろく 東京近郊版をクリア！\n所要ターン数 61・移動回数 240・乗換回数 35\n#山手線すごろく\nhttps://yamanote-line-sugoroku.vercel.app",
+      "山手線すごろく 東京近郊版をクリア！\n所要ターン数 61・移動回数 240・乗換回数 35\n#山手線すごろく\n" + RESULT_SHARE_SITE_URL,
     );
   });
 
   it("uses the supplied edition display", () => {
     expect(buildShareText(FIXTURE_EDITION_A.display, { turns: 2, moves: 5, transfers: 1 })).toBe(
-      "Fixture A 試験版Aをクリア！\n所要ターン数 2・移動回数 5・乗換回数 1\n#山手線すごろく\nhttps://yamanote-line-sugoroku.vercel.app",
+      "Fixture A 試験版Aをクリア！\n所要ターン数 2・移動回数 5・乗換回数 1\n#山手線すごろく\n" + RESULT_SHARE_SITE_URL,
     );
   });
 });
@@ -194,7 +194,7 @@ describe("item result accounting", () => {
     const itemGame = state("jr-yamanote", [ride(1, "toei-mita", "metro-marunouchi"), deadhead(2, "jr-yamanote")]);
     expect(summarizeGame(itemGame, grouped)).toEqual({ turns: 2, moves: 2, transfers: 3 });
     expect(buildShareText(display, summarizeGame(itemGame, grouped))).toBe(
-      "山手線すごろく 東京近郊版をクリア！\n所要ターン数 2・移動回数 2・乗換回数 3\n#山手線すごろく\nhttps://yamanote-line-sugoroku.vercel.app",
+      "山手線すごろく 東京近郊版をクリア！\n所要ターン数 2・移動回数 2・乗換回数 3\n#山手線すごろく\n" + RESULT_SHARE_SITE_URL,
     );
   });
 

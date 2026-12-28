@@ -66,6 +66,9 @@ interface GameAppProps {
     focusPicker: boolean;
     onPickerFocusRestored: () => void;
   };
+  /** Opens the two-player game from the title. */
+  onVersus?: () => void;
+  versusWaiting?: boolean;
   /** One-shot title focus carried from rules opened during edition loading. */
   initialTitleFocus?: "rules-trigger";
   /** Narrow input seam for mounted publication-boundary tests; production leaves it unset. */
@@ -106,7 +109,7 @@ function speedById(id: AnimationSpeedId) {
 }
 
 /** Title, play and clear screens over one persistent map. */
-export function GameApp({ data, network, edition, picker, turnMomentBoundary, initialTitleFocus }: GameAppProps): React.JSX.Element {
+export function GameApp({ data, network, edition, picker, turnMomentBoundary, initialTitleFocus, onVersus, versusWaiting }: GameAppProps): React.JSX.Element {
   const [pendingInitialTitleFocus, setPendingInitialTitleFocus] = useState(initialTitleFocus);
   const consumeInitialTitleFocus = useCallback((): void => setPendingInitialTitleFocus(undefined), []);
   const storage = useMemo(getBrowserStorage, []);
@@ -555,6 +558,8 @@ export function GameApp({ data, network, edition, picker, turnMomentBoundary, in
           focusOnMount={app.state.lastSessionId > 0}
           initialTitleFocus={pendingInitialTitleFocus}
           onInitialTitleFocusApplied={consumeInitialTitleFocus}
+          onVersus={onVersus}
+          versusWaiting={versusWaiting}
           onNewGame={requestNewGame}
           onResume={resumeSaved}
           onDeleteSave={() => setConfirm({ kind: "delete-save" })}

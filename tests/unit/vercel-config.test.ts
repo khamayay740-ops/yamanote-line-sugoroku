@@ -18,8 +18,9 @@ const config = JSON.parse(readFileSync(`${REPO_ROOT}vercel.json`, "utf8")) as {
 };
 
 describe("vercel.json delivery headers", () => {
-  it("caches only the content-hashed bundles for a year", () => {
+  it("keeps every path out of search results and caches only the content-hashed bundles for a year", () => {
     expect(config.headers).toEqual([
+      { source: "/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: HASHED_ASSETS_SOURCE, headers: [{ key: "Cache-Control", value: IMMUTABLE_CACHE }] },
     ]);
   });

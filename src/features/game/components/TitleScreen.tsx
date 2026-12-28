@@ -7,7 +7,7 @@ import type { RailwayNetwork } from "../engine";
 import { type SaveLookup, saveProblemMessage } from "../store/persistence";
 import type { PresentationResolver } from "../presentationResolver";
 import { buildResumePresentation } from "../resumePresentation";
-import { ISSUES_URL, REPOSITORY_URL, X_ACCOUNT, X_ACCOUNT_URL } from "../contactLinks";
+import { ISSUES_URL, ORIGINAL_LICENSE_URL, REPOSITORY_URL, X_ACCOUNT, X_ACCOUNT_URL } from "../contactLinks";
 import type { RulesGuideModel } from "../rulesGuide";
 import { RulesGuide } from "./RulesGuide";
 import type { EditionDisplay } from "../../editions/types";
@@ -54,6 +54,10 @@ interface TitleScreenProps {
   onTicketChange?: (ticket: HTMLElement | null) => void;
   /** Focus the heading when returning from a game. */
   focusOnMount?: boolean;
+  /** Opens the two-player game; its button is not rendered without it. */
+  onVersus?: () => void;
+  /** This device still holds a seat in an online match. */
+  versusWaiting?: boolean;
   onNewGame: () => void;
   onResume: (game: GameState) => void;
   onDeleteSave: () => void;
@@ -113,7 +117,8 @@ function Credits({ manifest, onBack }: { manifest: Manifest | null; onBack: () =
       <div className="title-screen__credits-body">
         <section aria-labelledby="credits-about"><h2 id="credits-about">このゲームについて</h2>
           <p>本作は非公式の個人制作ゲームで、各鉄道事業者・国土交通省とは関係ありません。</p>
-          <p>無料で遊べ、すべての処理はお使いのブラウザー内で行われます。</p>
+          <p>Yuulisさんの「山手線すごろく」に2人対戦を加えた、非公式の改造版です。原作者が公開・運営しているものではありません。</p>
+          <p>無料で遊べます。1人プレイの処理は、すべてお使いのブラウザー内で行われます。2人対戦では、名前と操作の内容をサーバーに一時保存します。</p>
         </section>
         <section aria-labelledby="credits-sources"><h2 id="credits-sources">出典・ライセンス</h2>
         <ul>
@@ -157,9 +162,11 @@ function Credits({ manifest, onBack }: { manifest: Manifest | null; onBack: () =
           <li><a href={FONT_LICENSE_URL} target="_blank" rel="noopener noreferrer">ロゴ書体: Zen Maru Gothic（SIL Open Font License 1.1）</a></li>
         </ul>
         </section>
-        <section aria-labelledby="credits-contact"><h2 id="credits-contact">ソースコード・お問い合わせ</h2>
-          <p><a href={X_ACCOUNT_URL} target="_blank" rel="noopener noreferrer">お問い合わせ（X @{X_ACCOUNT}）</a><span className="title-screen__credits-separator"> / </span><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">不具合の報告（GitHub Issues）</a></p>
-          <p><a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">ソースコード（GitHub）</a></p>
+        <section aria-labelledby="credits-contact"><h2 id="credits-contact">原作</h2>
+          <p>原作: 山手線すごろく © 2026 Yuulis（<a href={ORIGINAL_LICENSE_URL} target="_blank" rel="noopener noreferrer">MIT License</a>）</p>
+          <p>この改造版の不具合は原作者へ報告せず、このゲームを教えてくれた人に伝えてください。</p>
+          <p><a href={X_ACCOUNT_URL} target="_blank" rel="noopener noreferrer">原作者（X @{X_ACCOUNT}）</a><span className="title-screen__credits-separator"> / </span><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">原作のGitHub Issues</a></p>
+          <p><a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">原作のソースコード（GitHub）</a></p>
         </section>
         <section aria-labelledby="credits-privacy"><h2 id="credits-privacy">プライバシー</h2>
           <p><a href={PRIVACY_POLICY_URL}>プライバシーポリシー</a></p>
@@ -298,6 +305,11 @@ export function TitleScreen(props: TitleScreenProps): React.JSX.Element {
               >
                 はじめから
               </button>
+              {network && props.onVersus && (
+                <button type="button" className="title-ticket__new-game title-ticket__versus" onClick={props.onVersus}>
+                  {props.versusWaiting ? "対戦に戻る" : "2人で対戦"}
+                </button>
+              )}
             </>}
             <div className="title-ticket__guides">
               {props.rulesModel && <button ref={rulesButtonRef} type="button" onClick={openRules}>遊び方</button>}
@@ -305,7 +317,7 @@ export function TitleScreen(props: TitleScreenProps): React.JSX.Element {
               <button ref={creditsButtonRef} type="button" onClick={() => setView("credits")}>クレジット</button>
             </div>
             {!props.loading && resume && <DeleteSaveButton onClick={props.onDeleteSave} />}
-            <p className="title-ticket__version">v{__APP_VERSION__}</p>
+            <p className="title-ticket__version">非公式の改造版 v{__APP_VERSION__}</p>
           </TicketGate>
         </div>
       )}

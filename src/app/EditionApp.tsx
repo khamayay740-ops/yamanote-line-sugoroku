@@ -6,6 +6,9 @@ import { reloadPage } from "./reloadPage";
 import { networkFromData } from "../features/game/networkFromData";
 import { buildRulesGuide } from "../features/game/rulesGuide";
 import { RailwayMap } from "../features/map/RailwayMap";
+import { VersusApp } from "../features/versus/VersusApp";
+import { passphraseFromHash, readMembership } from "../features/versus/versusStorage";
+import { getBrowserStorage } from "../features/game/store/browserStorage";
 import { DataErrorBanner } from "./DataErrorBanner";
 import { GameApp } from "./GameApp";
 import { trackException } from "../features/analytics/analytics";
@@ -38,6 +41,27 @@ export function EditionApp({
   const [initialTitleFocus, setInitialTitleFocus] = useState<"rules-trigger" | undefined>();
   const [titleTicket, setTitleTicket] = useState<HTMLElement | null>(null);
   const reportedFailures = useRef<string>("");
+  // An invite link, or a match this device was in when the page went away, opens the two-player game directly.
+  const [invitation, setInvitation] = useState(() => passphraseFromHash(window.location.hash));
+  const [versusOpen, setVersusOpen] = useState(() => invitation !== null || readMembership(getBrowserStorage())?.active === true);
+  useEffect(() => {
+    const takeInvitation = (): void => {
+      const passphrase = passphraseFromHash(window.location.hash);
+      if (passphrase === null) return;
+      // Out of the address bar and history: anyone who sees it could take the seat.
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setInvitation(passphrase);
+      setVersusOpen(true);
+    };
+    takeInvitation();
+    window.addEventListener("hashchange", takeInvitation);
+    return () => window.removeEventListener("hashchange", takeInvitation);
+  }, []);
+  const openVersus = useCallback((): void => setVersusOpen(true), []);
+  const closeVersus = useCallback((): void => {
+    setInvitation(null);
+    setVersusOpen(false);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     let finished = false;
@@ -173,6 +197,13 @@ export function EditionApp({
     </>;
   }
 
+  if (versusOpen) {
+    return <>
+      <VersusApp key={invitation} data={data} network={networkResult.network} edition={edition} invitation={invitation} onExit={closeVersus} />
+      <DataErrorBanner failures={listFailures(data)} />
+    </>;
+  }
+
   return <>
     <GameApp
       data={data}
@@ -180,6 +211,8 @@ export function EditionApp({
       edition={edition}
       picker={pickerProps}
       initialTitleFocus={initialTitleFocus}
+      onVersus={openVersus}
+      versusWaiting={readMembership(getBrowserStorage()) !== null}
     />
     <DataErrorBanner failures={listFailures(data)} />
   </>;

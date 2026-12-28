@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { SITE_ORIGIN_PLACEHOLDER, resolveSiteOrigin } from "./scripts/siteOrigin.ts";
+import { roomApi } from "./scripts/roomApiPlugin.ts";
 import { defineConfig } from "vitest/config";
 
 /** Emitted into dist/; the title screen links to it by this name. */
@@ -38,9 +40,20 @@ function dropTilePreconnectInE2E(mode: string): Plugin {
   };
 }
 
+/** Canonical and share URLs follow the deployment instead of naming one site. */
+function siteOriginInHtml(origin: string): Plugin {
+  return {
+    name: "site-origin-in-html",
+    transformIndexHtml: { order: "pre", handler: (html) => html.replaceAll(SITE_ORIGIN_PLACEHOLDER, origin) },
+  };
+}
+
+const SITE_ORIGIN = resolveSiteOrigin(process.env);
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), dropTilePreconnectInE2E(mode)],
+  plugins: [react(), siteOriginInHtml(SITE_ORIGIN), roomApi(), dropTilePreconnectInE2E(mode)],
   define: {
+    __SITE_ORIGIN__: JSON.stringify(SITE_ORIGIN),
     __APP_VERSION__: JSON.stringify(PACKAGE_JSON.version),
     __APP_COMMIT__: JSON.stringify(resolveCommit()),
   },

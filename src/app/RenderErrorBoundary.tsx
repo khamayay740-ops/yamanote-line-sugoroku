@@ -2,7 +2,6 @@ import { Component, createRef, type ReactNode } from "react";
 import { initAnalytics, trackException } from "../features/analytics/analytics";
 import { EDITIONS } from "../features/editions/registry";
 import type { EditionRegistry } from "../features/editions/types";
-import { ISSUES_URL, X_ACCOUNT, X_ACCOUNT_URL } from "../features/game/contactLinks";
 import { getBrowserStorage } from "../features/game/store/browserStorage";
 import { reloadPage } from "./reloadPage";
 
@@ -42,7 +41,7 @@ function RenderErrorScreen({ headingRef, saved, onReload }: {
           : "再読み込みすると、タイトル画面に戻ります。"}</p>
         <button type="button" className="button-primary render-error__reload" onClick={onReload}>再読み込み</button>
         <p className="render-error__contact">
-          何度も起きるときは、<a className="render-error__phrase" href={ISSUES_URL} target="_blank" rel="noopener noreferrer">GitHub Issues</a> か <a className="render-error__phrase" href={X_ACCOUNT_URL} target="_blank" rel="noopener noreferrer">X @{X_ACCOUNT}</a> で知らせてください。
+          何度も起きるときは、このゲームを教えてくれた人に知らせてください。
         </p>
       </div>
     </main>

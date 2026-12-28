@@ -20,6 +20,8 @@ export interface InventoryPanelProps {
   onUse: (instanceId: string, kind: ItemKind, opener: HTMLElement) => void;
   /** A turn presentation is running: inspection stays available, use does not. */
   itemUseLocked?: boolean;
+  /** Why use is locked, on the card's button. */
+  lockedLabel?: string;
   /** The presented decision (not the raw session decision) hides the card; defaults to the view's decision. */
   decisionOpen?: boolean;
   /** Optional animation targets by slot index (empty slots included); measured only. */
@@ -38,13 +40,14 @@ interface InventoryItemPopoverProps {
   lastKnownItem: { id: string; kind: ItemKind } | null;
   onUse: InventoryPanelProps["onUse"];
   itemUseLocked: boolean;
+  lockedLabel: string;
   decisionOpen: boolean;
   onClose: () => void;
   onOpenRules?: (cardButton: HTMLElement) => void;
 }
 
 function InventoryItemPopover({
-  generatedId, openItemId, view, anchor, lastKnownItem, onUse, itemUseLocked, decisionOpen, onClose, onOpenRules,
+  generatedId, openItemId, view, anchor, lastKnownItem, onUse, itemUseLocked, lockedLabel, decisionOpen, onClose, onOpenRules,
 }: InventoryItemPopoverProps): React.JSX.Element {
   const headingId: string = `item-card-heading-${generatedId}`;
   const instance = openItemId ? view.inventory.find((item) => item.id === openItemId) : undefined;
@@ -58,7 +61,7 @@ function InventoryItemPopover({
 
   const usable = view.usableItems.find((candidate) => candidate.instanceId === openItemId);
   const action = kind === "delay-certificate" ? undefined : {
-    label: itemUseLocked ? ITEM_USE_LOCKED_LABEL : usable?.selected ? "選択中・変更する" : "使う",
+    label: itemUseLocked ? lockedLabel : usable?.selected ? "選択中・変更する" : "使う",
     disabled: itemUseLocked || usable?.usable !== true,
     onActivate: () => { if (anchor && !itemUseLocked) onUse(openItemId, kind, anchor); },
   };
@@ -80,7 +83,7 @@ function withSentenceEnd(text: string): string {
 }
 
 export function InventoryPanel({
-  view, openItemId, onOpenItemChange, onUse, itemUseLocked = false, decisionOpen = view.decision !== null,
+  view, openItemId, onOpenItemChange, onUse, itemUseLocked = false, lockedLabel = ITEM_USE_LOCKED_LABEL, decisionOpen = view.decision !== null,
   slotTargetRefs, headerTargetRef, onOpenRules,
 }: InventoryPanelProps): React.JSX.Element {
   const generatedId: string = useId();
@@ -193,6 +196,7 @@ export function InventoryPanel({
         lastKnownItem={openItemId ? lastOpenItemRef.current : null}
         onUse={onUse}
         itemUseLocked={itemUseLocked}
+        lockedLabel={lockedLabel}
         decisionOpen={decisionOpen}
         onClose={closeCard}
         onOpenRules={onOpenRules ? openItemRules : undefined}

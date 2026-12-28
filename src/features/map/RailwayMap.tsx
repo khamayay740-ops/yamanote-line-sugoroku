@@ -81,6 +81,7 @@ import { useClearMapInteraction } from "./useClearMapInteraction";
 import { shouldShowGameplayPosition } from "./clearReplayMarker";
 import { useSegmentFlash } from "./useSegmentFlash";
 import { useTitleMap } from "./useTitleMap";
+import { type OpponentOnMap, useOpponentMarker } from "./useOpponentMarker";
 import { useLotteryCandidateOverlay } from "./useLotteryCandidateOverlay";
 import { mountGoalCallout, type GoalCalloutController } from "./goalCallout";
 import { CorridorOffsetLoader, createCorridorOffsetWorkerDeriver } from "./corridorOffsetDeriver";
@@ -142,6 +143,8 @@ interface RailwayMapProps {
   /** The title ticket, so the loop is framed in the map area it leaves open; null while rules or credits show. */
   titleTicket?: HTMLElement | null;
   minZoom?: number;
+  /** The other player's marker in an online match; omitted in the solo game. */
+  opponent?: OpponentOnMap;
 }
 
 export type RailwayMapMode = "title" | "game" | "clear";
@@ -214,7 +217,7 @@ function navigationControlsContainFocus(mapContainer: HTMLElement | null): boole
 
 const NO_ADJUSTMENT_CANDIDATES: readonly AdjustmentCandidate[] = [];
 
-export function RailwayMap({ data, mode = "game", presentation, progress, markerBearing: displayedBearing, goalStationId = null, adjustmentCandidates = NO_ADJUSTMENT_CANDIDATES, lotteryCandidateServiceIds, segmentFlash = null, livePosition = NO_LIVE_POSITION, follow, panelKey, overviewKey, inert = false, clearRoute = null, clearRouteKey, clearCardRef, clearReplayStore, targetServiceId = DEFAULT_GAME_CONFIG.targetServiceId, startStationId = DEFAULT_GAME_CONFIG.startStationId, titleTicket = null, minZoom = MAP_MIN_ZOOM }: RailwayMapProps) {
+export function RailwayMap({ data, mode = "game", presentation, progress, markerBearing: displayedBearing, goalStationId = null, adjustmentCandidates = NO_ADJUSTMENT_CANDIDATES, lotteryCandidateServiceIds, segmentFlash = null, livePosition = NO_LIVE_POSITION, follow, panelKey, overviewKey, inert = false, clearRoute = null, clearRouteKey, clearCardRef, clearReplayStore, targetServiceId = DEFAULT_GAME_CONFIG.targetServiceId, startStationId = DEFAULT_GAME_CONFIG.startStationId, titleTicket = null, minZoom = MAP_MIN_ZOOM, opponent }: RailwayMapProps) {
   const services = data.services.ok ? data.services.value.services : [];
   const lines = data.services.ok ? data.services.value.lines : [];
   const segments = data.segments.ok ? data.segments.value : [];
@@ -563,6 +566,7 @@ export function RailwayMap({ data, mode = "game", presentation, progress, marker
   useEffect(() => {
     if (loadedMap) updateGoalStation(loadedMap, goalStationId);
   }, [loadedMap, layersRevision, goalStationId]);
+  useOpponentMarker(loadedMap, opponent);
   useSegmentFlash(loadedMap, layersRevision, segmentFlash, targetServiceId);
   const clearRouteMapInput = {
     map: loadedMap, layersRevision, active: mode === "clear", route: clearRoute, generation: clearRouteKey,

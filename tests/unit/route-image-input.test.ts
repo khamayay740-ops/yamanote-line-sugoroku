@@ -6,6 +6,7 @@ import { createPresentationResolver } from "../../src/features/game/presentation
 import { buildRouteImageInput } from "../../src/features/game/routeImageInput";
 import type { GameState } from "../../src/types/network";
 import { M_START, multiServiceInput } from "./fixtures/multiService";
+import { RESULT_SHARE_SITE_URL } from "../../src/features/game/shareText";
 
 const network = buildRailwayNetwork(multiServiceInput());
 const presentation = createPresentationResolver(network);
@@ -54,7 +55,7 @@ describe("buildRouteImageInput", () => {
     expect(input.targetLine.groupId).toBe(presentation.lineGroupId("m-loop"));
     expect(input.goalName).toBe(network.stationsById.get(M_START)!.name);
     expect(input).toMatchObject({
-      title: display.title, editionName: display.subtitle, siteLabel: "yamanote-line-sugoroku.vercel.app",
+      title: display.title, editionName: display.subtitle, siteLabel: new URL(RESULT_SHARE_SITE_URL).host,
       logoUrl: expect.stringMatching(/logo\.png$/),
     });
   });

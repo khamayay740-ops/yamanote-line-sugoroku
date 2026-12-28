@@ -12,6 +12,7 @@ A browser-based original solo board game (React + TypeScript + MapLibre GL JS, d
 Layout:
 
 - `src/` - React app: `app/`, `features/` (game engine, map, UI), `data/`, `types/`
+- `src/features/versus/`, `api/` - two-player online mode of this modified version: rooms are an ordered log of decisions in Upstash Redis, replayed by the unchanged engine on both devices (`docs/manual/multiplayer/`)
 - `public/data/` - generated railway data bundle served to the app
 - `scripts/data_pipeline/` - Python pipeline that builds and validates `public/data/`
 - `data/` - pipeline overrides and the data README (generation and verification steps)

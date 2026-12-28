@@ -28,6 +28,8 @@ describe("TitleScreen credits", () => {
     const heading = mounted.container.querySelector("h1#credits-title");
     expect(document.activeElement).toBe(heading);
     expect(mounted.container.textContent).toContain("本作は非公式の個人制作ゲームで、各鉄道事業者・国土交通省とは関係ありません。");
+    expect(mounted.container.textContent).toContain("非公式の改造版です");
+    expect(mounted.container.querySelector('a[href="https://github.com/Yuulis/yamanote-line-sugoroku/blob/main/LICENSE"]')?.textContent).toBe("MIT License");
     const issues = mounted.container.querySelector<HTMLAnchorElement>('a[href="https://github.com/Yuulis/yamanote-line-sugoroku/issues"]');
     expect(issues?.textContent).toContain("GitHub Issues");
     const xAccount = mounted.container.querySelector<HTMLAnchorElement>('a[href="https://x.com/Yuulis04"]');

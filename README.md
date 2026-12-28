@@ -1,10 +1,10 @@
 # 山手線すごろく
 
-[![タイトル画面。東京の路線図の上に、新橋発・新橋着の切符が置かれている](docs/images/title.webp)](https://yamanote-line-sugoroku.vercel.app/)
+> **非公式の改造版です。** Yuulisさんの[山手線すごろく](https://github.com/Yuulis/yamanote-line-sugoroku)に、友人と遊ぶための2人対戦を加えたものです。原作者が公開・運営しているものではありません。この版の不具合は、原作者へ報告しないでください。原作は <https://yamanote-line-sugoroku.vercel.app/> で遊べます。
 
-**▶ いますぐ遊ぶ：<https://yamanote-line-sugoroku.vercel.app/>**
+![タイトル画面。東京の路線図の上に、新橋発・新橋着の切符が置かれている](docs/images/title.webp)
 
-サイコロを振って、実際の地図の上を電車で進む1人用のすごろくです。
+サイコロを振って、実際の地図の上を電車で進むすごろくです。1人でも、合言葉で入る2人対戦でも遊べます。
 次に乗る路線は、止まった駅での抽選しだい。山手線を一周するつもりが、気づけば横須賀や秩父にいるかもしれません。
 PC でもスマートフォンでも、ブラウザだけで遊べます。無料で、登録もインストールも要りません。
 
@@ -25,18 +25,22 @@ PC でもスマートフォンでも、ブラウザだけで遊べます。無�
 
 確率やアイテムの一覧は[くわしい遊び方](docs/manual/tokyo-suburban/rules.md)にあります。
 
+## 2人で対戦
+
+タイトルの「2人で対戦」で同じ合言葉を入れるか、招待リンクを開くと始められます。決まりは[2人対戦のルール](docs/manual/multiplayer/rules.md)、公開の準備は[公開手順](docs/manual/multiplayer/deploy.md)にあります。
+
 ## 収録している路線
 
 東京近郊区間の JR 線と、対象の私鉄・地下鉄を収録しています。15事業者・134路線、1,586駅です。
 路線の形は、国土交通省の「国土数値情報（鉄道データ）」（2025年度版）から作っています。時刻表や実際の運行状況は反映していません。
 
-## ご意見・不具合の報告
+## 原作者
 
-[GitHub Issues](https://github.com/Yuulis/yamanote-line-sugoroku/issues) か、X の [@Yuulis04](https://x.com/Yuulis04) へお寄せください。
+Yuulisさん（[GitHub](https://github.com/Yuulis/yamanote-line-sugoroku)、X [@Yuulis04](https://x.com/Yuulis04)）
 
 ## 開発者向け
 
-React、TypeScript、MapLibre GL JS で作った静的サイトです。サーバーやデータベースは使っていません。
+React、TypeScript、MapLibre GL JS で作ったサイトです。1人プレイは静的ファイルだけで動きます。2人対戦だけ、Vercel の関数（`api/room.ts`）と Upstash Redis を使います。
 Node.js 24 と npm があれば動かせます。
 
 ```bash
@@ -57,7 +61,7 @@ npm run build      # 本番ビルド
 
 ## ライセンスと出典
 
-- ソースコード：[MIT License](LICENSE)
+- ソースコード：[MIT License](LICENSE)（原作 © 2026 Yuulis）
 - 鉄道データ（`public/data/`）：「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) で提供します。
 - 背景地図（上の画像を含む）：[OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://www.openmaptiles.org/)、データは © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors（ODbL）
 - ロゴの書体：Zen Maru Gothic（[SIL Open Font License 1.1](brand/OFL.txt)）

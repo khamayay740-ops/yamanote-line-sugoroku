@@ -2,11 +2,12 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { EDITIONS } from "../../src/features/editions/registry";
+import { resolveSiteOrigin, SITE_ORIGIN_PLACEHOLDER } from "../../scripts/siteOrigin";
 import { RESULT_SHARE_SITE_URL } from "../../src/features/game/shareText";
 
 const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const PUBLIC_DIR = `${REPO_ROOT}public`;
-const SITE_ORIGIN = "https://yamanote-line-sugoroku.vercel.app";
+const SITE_ORIGIN = resolveSiteOrigin(process.env);
 const CANONICAL_URL = `${SITE_ORIGIN}/`;
 const MAX_DESCRIPTION_LENGTH = 120;
 const MAX_OGP_BYTES = 1024 * 1024;
@@ -20,7 +21,8 @@ const OPAQUE_PNG_COLOUR_TYPES = new Set([0, 2, 3]);
 
 type Attributes = Record<string, string>;
 
-const html = readFileSync(`${REPO_ROOT}index.html`, "utf8");
+/** As served: vite.config.ts fills in the deployment's origin. */
+const html = readFileSync(`${REPO_ROOT}index.html`, "utf8").replaceAll(SITE_ORIGIN_PLACEHOLDER, SITE_ORIGIN);
 
 /** Minimal attribute parser for the static, hand-written index.html. */
 function tagsNamed(source: string, tag: "meta" | "link"): Attributes[] {
@@ -82,6 +84,17 @@ describe("launch metadata in index.html", () => {
     expect(linkHrefs("canonical")).toEqual([CANONICAL_URL]);
     expect(metaContent("property", "og:url")).toBe(CANONICAL_URL);
     expect(RESULT_SHARE_SITE_URL).toBe(SITE_ORIGIN);
+  });
+
+  it("follows the deployment's own domain and never names the original site", () => {
+    expect(html).not.toContain("yamanote-line-sugoroku.vercel.app");
+    expect(resolveSiteOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "our-game.vercel.app" })).toBe("https://our-game.vercel.app");
+    expect(resolveSiteOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "our-game.vercel.app", SITE_URL: "https://game.example/" }))
+      .toBe("https://game.example");
+  });
+
+  it("asks search engines not to index the private version", () => {
+    expect(metaContent("name", "robots")).toBe("noindex, nofollow");
   });
 
   it("declares every required Open Graph and Twitter card tag", () => {
@@ -197,6 +210,6 @@ describe("privacy policy", () => {
     expect(privacy).toContain("新規開始・再開の別と速度・追従・演出の設定値を計測します");
     expect(privacy).toContain("速度・追従・演出の設定値はゲーム開始時の計測に含まれます");
     expect(privacy).toContain("共有する文面、画像、セーブデータ、乱数の種、経路、移動履歴は送信しません");
-    expect(privacy).toContain("改定日: 2026-12-27");
+    expect(privacy).toContain("改定日: 2026-12-28");
   });
 });

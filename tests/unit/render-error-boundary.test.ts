@@ -2,7 +2,6 @@
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RenderErrorBoundary } from "../../src/app/RenderErrorBoundary";
-import { ISSUES_URL, X_ACCOUNT_URL } from "../../src/features/game/contactLinks";
 import { FIXTURE_EDITIONS } from "./fixtures/editions";
 import { dispatchReactEvent, mountReact, type MountedReact } from "./helpers/reactDom";
 
@@ -48,11 +47,13 @@ describe("render error boundary", () => {
     expect(trackException).not.toHaveBeenCalled();
   });
 
-  it("replaces a failed app with a focused message, a reload button and contact links", () => {
+  it("replaces a failed app with a focused message, a reload button and whom to tell", () => {
     const { container } = mount();
     expect(document.activeElement).toBe(container.querySelector("h1"));
     expect(container.querySelector("h1")!.textContent).toBe("画面を表示できませんでした");
-    expect([...container.querySelectorAll("a")].map((link) => link.href)).toEqual([ISSUES_URL, X_ACCOUNT_URL]);
+    // The original author must not receive this modified version's faults.
+    expect(container.querySelectorAll("a")).toHaveLength(0);
+    expect(container.querySelector(".render-error__contact")!.textContent).toContain("このゲームを教えてくれた人に知らせてください");
     dispatchReactEvent(container.querySelector("button")!, new MouseEvent("click", { bubbles: true }));
     expect(onReload).toHaveBeenCalledTimes(1);
   });

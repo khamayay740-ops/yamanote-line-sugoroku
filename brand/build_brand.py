@@ -37,7 +37,7 @@ MUTED = "#5f6b70"
 TITLE = "山手線すごろく"
 SUBTITLE = "東京近郊版"
 HOOK = "サイコロと抽選まかせで、山手線を一周して新橋へ。"
-SITE_HOST = "yamanote-line-sugoroku.vercel.app"
+NOTICE = "非公式の改造版（原作：Yuulis）"
 
 TITLE_FONT = "ZenMaruGothic-Bold.ttf"
 SUBTITLE_FONT = "ZenMaruGothic-Bold.ttf"
@@ -211,11 +211,11 @@ def build_logo_svg(lockup: Lockup) -> str:
 def build_ogp_svg(lockup: Lockup, font_dir: Path) -> str:
     width, height = OGP_SIZE
     hook = outline_text(font_dir / BODY_FONT, HOOK, 40)
-    host = outline_text(font_dir / BODY_FONT, SITE_HOST, 28)
+    notice = outline_text(font_dir / BODY_FONT, NOTICE, 28)
     body = (
         place_lockup(lockup, width / 2, 250, 940, 230)
         + text_element(hook, (width - hook.width) / 2, 418, INK)
-        + text_element(host, (width - host.width) / 2, 512, MUTED)
+        + text_element(notice, (width - notice.width) / 2, 512, MUTED)
     )
     return svg_document(width, height, body, CREAM)
 

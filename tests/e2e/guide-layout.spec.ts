@@ -124,7 +124,7 @@ for (const { nav, ...viewport } of WIDE) {
 
     expect((await boxOf(card)).width).toBeGreaterThanOrEqual(Math.min(1040, viewport.width - 64));
     const sources = await boxOf(card.getByRole("region", { name: "出典・ライセンス" }));
-    const contact = await boxOf(card.getByRole("region", { name: "ソースコード・お問い合わせ" }));
+    const contact = await boxOf(card.getByRole("region", { name: "原作" }));
     expect(contact.x).toBeGreaterThanOrEqual(sources.x + sources.width);
     await expect(card.getByRole("button", { name: "タイトルへ戻る" })).toBeInViewport({ ratio: 1 });
     await expect(card.getByText(/^アプリ v/)).toBeInViewport({ ratio: 1 });
